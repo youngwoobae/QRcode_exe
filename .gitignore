@@ -1,0 +1,4 @@
+seminar.db
+static/qr_codes/
+__pycache__/
+*.xlsx
