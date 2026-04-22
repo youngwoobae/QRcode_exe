@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 로그인</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Malgun Gothic', sans-serif;
+            background: #f4f6f8;
+            color: #212529;
+        }
+        .nav {
+            background: #111827;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .nav .title {
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .nav .links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.12);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .wrap {
+            min-height: calc(100vh - 62px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: 24px;
+            padding: 32px 26px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.10);
+        }
+        h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+        p {
+            margin: 0 0 24px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            font-size: 15px;
+            outline: none;
+        }
+        input[type="password"]:focus {
+            border-color: #111827;
+        }
+        button {
+            width: 100%;
+            margin-top: 18px;
+            border: none;
+            background: #111827;
+            color: white;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .error {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <div class="title">AKILAB 세미나 데스크</div>
+        <div class="links">
+            <a href="/scanner">스캐너 페이지</a>
+            <a href="/admin">관리자 페이지</a>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="card">
+            <h1>관리자 로그인</h1>
+            <p>참석자 정보 보호를 위해 관리자 비밀번호 입력 후 접근할 수 있습니다.</p>
+
+            <form method="POST">
+                <label for="password">비밀번호</label>
+                <input id="password" name="password" type="password" placeholder="비밀번호를 입력하세요" autofocus>
+                <button type="submit">로그인</button>
+            </form>
+
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

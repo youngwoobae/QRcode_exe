@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 페이지</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Malgun Gothic', sans-serif;
+            background: #f4f6f8;
+            color: #111827;
+        }
+
+        .nav {
+            background: #111827;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav .title {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .nav .links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.12);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .wrap {
+            padding: 16px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+            min-width: 0;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(0,0,0,0.10);
+        }
+
+        .stat.active {
+            border-color: #111827;
+            box-shadow: 0 14px 32px rgba(17,24,39,0.14);
+        }
+
+        .stat .label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #6b7280;
+        }
+
+        .stat .value {
+            margin-top: 8px;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+            min-width: 0;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+        }
+
+        h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        .sub {
+            margin: -4px 0 16px;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            border: none;
+            background: #111827;
+            color: white;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn.secondary { background: #4b5563; }
+        .btn.green { background: #047857; }
+        .btn.red { background: #b91c1c; }
+        .btn.full { width: 100%; }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #374151;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .field input:focus, .field select:focus {
+            border-color: #111827;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .notice {
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            display: none;
+        }
+
+        .notice.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .notice.error {
+            display: block;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .upload-box {
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 16px;
+            background: #f8fafc;
+            margin-bottom: 16px;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border-radius: 14px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+
+        .filter-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .filter-clear {
+            border: none;
+            background: #e5e7eb;
+            color: #111827;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1020px;
+            border-collapse: collapse;
+            background: white;
+            table-layout: fixed;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background: #f9fafb;
+            z-index: 1;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 12px;
+            vertical-align: middle;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        th {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+        }
+
+        th:nth-child(1), td:nth-child(1) { width: 46px; }
+        th:nth-child(2), td:nth-child(2) { width: 70px; }
+        th:nth-child(3), td:nth-child(3) { width: 90px; }
+        th:nth-child(4), td:nth-child(4) { width: 78px; }
+        th:nth-child(5), td:nth-child(5) { width: 65px; }
+        th:nth-child(6), td:nth-child(6) { width: 82px; }
+        th:nth-child(7), td:nth-child(7) { width: 110px; }
+        th:nth-child(8), td:nth-child(8) { width: 110px; }
+        th:nth-child(9), td:nth-child(9) { width: 70px; }
+        th:nth-child(10), td:nth-child(10) { width: 120px; }
+        th:nth-child(11), td:nth-child(11) { width: 190px; }
+        th:nth-child(12), td:nth-child(12) { width: 110px; }
+
+        .status-pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .st0 { background: #e5e7eb; color: #374151; }
+        .st1 { background: #dbeafe; color: #1d4ed8; }
+        .st2 { background: #dcfce7; color: #166534; }
+
+        .small-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .small-btn {
+            border: none;
+            padding: 7px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            background: #111827;
+            color: white;
+        }
+
+        .small-btn.gray {
+            background: #4b5563;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1280px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .row-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <div class="title">AKILAB 관리자 페이지</div>
+        <div class="links">
+            <a href="/scanner">스캐너 페이지</a>
+            <a href="/admin">관리자</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="stats">
+            <div class="stat active" data-filter="all" onclick="setStatusFilter('all')">
+                <div class="label">전체 참석자</div>
+                <div class="value" id="stat-total">0</div>
+            </div>
+            <div class="stat" data-filter="0" onclick="setStatusFilter(0)">
+                <div class="label">미입장</div>
+                <div class="value" id="stat-waiting">0</div>
+            </div>
+            <div class="stat" data-filter="1" onclick="setStatusFilter(1)">
+                <div class="label">입장 완료</div>
+                <div class="value" id="stat-checkin">0</div>
+            </div>
+            <div class="stat" data-filter="2" onclick="setStatusFilter(2)">
+                <div class="label">퇴장 완료</div>
+                <div class="value" id="stat-checkout">0</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>관리 기능</h2>
+                <div class="sub">엑셀 업로드, 데이터 수정, 라벨 재출력, 전체 초기화, 전체 결과 다운로드를 한 화면에서 처리합니다.</div>
+
+                <div id="notice" class="notice"></div>
+
+                <div class="upload-box">
+                    <h3>엑셀 업로드</h3>
+                    <div class="field">
+                        <label for="excelFile">참석자 엑셀 파일</label>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls">
+                    </div>
+                    <button class="btn full" onclick="uploadExcel()">업로드 후 QR 자동 생성</button>
+                    <div class="hint">
+                        기본 컬럼: 행사명 / 소속 / 이름 / 직위<br>
+                        비슷한 이름의 컬럼도 자동 인식합니다.
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn secondary" onclick="loadAttendees()">새로고침</button>
+                    <button class="btn green" onclick="downloadExcel()">전체 데이터 엑셀 다운로드</button>
+                    <button class="btn red" onclick="resetAll()">전체 초기화</button>
+                </div>
+
+                <hr style="border:none;border-top:1px solid #e5e7eb; margin: 20px 0;">
+
+                <h3>데이터 수정</h3>
+                <div class="sub">테이블의 수정 버튼을 누르면 아래 폼에 값이 채워집니다.</div>
+
+                <div class="field">
+                    <label for="edit-id">선택 ID</label>
+                    <input id="edit-id" type="text" readonly placeholder="수정할 대상을 선택하세요">
+                </div>
+
+                <div class="field">
+                    <label for="edit-seminar">행사명</label>
+                    <input id="edit-seminar" type="text">
+                </div>
+
+                <div class="row-2">
+                    <div class="field">
+                        <label for="edit-company">소속</label>
+                        <input id="edit-company" type="text">
+                    </div>
+                    <div class="field">
+                        <label for="edit-name">이름</label>
+                        <input id="edit-name" type="text">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="edit-title">직위</label>
+                    <input id="edit-title" type="text">
+                </div>
+
+                <div class="row-2">
+                    <div class="field">
+                        <label for="edit-status">상태</label>
+                        <select id="edit-status">
+                            <option value="0">미입장</option>
+                            <option value="1">입장 완료</option>
+                            <option value="2">퇴장 완료</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="edit-raffle">추첨번호</label>
+                        <input id="edit-raffle" type="text" placeholder="비우면 없음">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="edit-entry">입장 시간</label>
+                    <input id="edit-entry" type="text" placeholder="예: 2026.04.22 - 17:36">
+                </div>
+
+                <div class="field">
+                    <label for="edit-exit">퇴장 시간</label>
+                    <input id="edit-exit" type="text" placeholder="예: 2026.04.22 - 19:00">
+                </div>
+
+                <div class="field">
+                    <label for="edit-qr">QR 코드</label>
+                    <input id="edit-qr" type="text" readonly>
+                </div>
+
+                <div class="field">
+                    <label for="edit-qrfile">QR 파일명</label>
+                    <input id="edit-qrfile" type="text" readonly>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn" onclick="saveEdit()">저장</button>
+                    <button class="btn secondary" onclick="clearEditor()">선택 해제</button>
+                    <button class="btn green" onclick="reprintFromEditor()">라벨 재출력</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>참석자 목록</h2>
+
+                <div class="toolbar" style="margin-bottom:14px;">
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="이름 / 소속 / 행사명 / QR 코드 검색"
+                        style="flex:1; min-width:260px; padding:12px 14px; border:1px solid #d1d5db; border-radius:12px; font-size:14px;"
+                        oninput="renderTable()"
+                    >
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-text" id="filterStatusText">현재 필터: 전체</div>
+                    <button type="button" class="filter-clear" onclick="clearFilters()">필터 해제</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>행사명</th>
+                                <th>소속</th>
+                                <th>이름</th>
+                                <th>직위</th>
+                                <th>상태</th>
+                                <th>입장시간</th>
+                                <th>퇴장시간</th>
+                                <th>추첨번호</th>
+                                <th>QR코드</th>
+                                <th>QR파일명</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendeeBody">
+                            <tr>
+                                <td colspan="12" style="text-align:center; padding:24px;">데이터를 불러오는 중입니다.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="hint">상단 카드 클릭으로 상태 필터링이 가능하고, 검색과 함께 조합해서 볼 수 있습니다.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let attendees = [];
+        let activeStatusFilter = 'all';
+
+        const notice = document.getElementById('notice');
+        const attendeeBody = document.getElementById('attendeeBody');
+        const filterStatusText = document.getElementById('filterStatusText');
+
+        function showNotice(type, text) {
+            notice.className = 'notice ' + type;
+            notice.textContent = text;
+        }
+
+        function clearNotice() {
+            notice.className = 'notice';
+            notice.textContent = '';
+        }
+
+        function safeText(value) {
+            if (value === null || value === undefined || value === '') return '-';
+            return String(value);
+        }
+
+        function esc(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function shortFilename(name, maxLen = 22) {
+            name = String(name || '');
+            if (name.length <= maxLen) return name;
+            return name.slice(0, maxLen) + '...';
+        }
+
+        function getCompanyClass(text) {
+            const len = String(text || '').trim().length;
+            if (len >= 12) return 'company small-2';
+            if (len >= 8) return 'company small-1';
+            return 'company';
+        }
+
+        function getStatusFilterLabel(filterValue) {
+            if (filterValue === 'all') return '전체';
+            if (String(filterValue) === '0') return '미입장';
+            if (String(filterValue) === '1') return '입장 완료';
+            if (String(filterValue) === '2') return '퇴장 완료';
+            return '전체';
+        }
+
+        function updateStatSelection() {
+            document.querySelectorAll('.stat').forEach(card => {
+                card.classList.toggle('active', card.dataset.filter === String(activeStatusFilter));
+            });
+            filterStatusText.textContent = `현재 필터: ${getStatusFilterLabel(activeStatusFilter)}`;
+        }
+
+        function setStatusFilter(status) {
+            activeStatusFilter = String(status);
+            updateStatSelection();
+            renderTable();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            activeStatusFilter = 'all';
+            updateStatSelection();
+            renderTable();
+        }
+
+        function updateStats() {
+            const total = attendees.length;
+            const waiting = attendees.filter(a => Number(a.status) === 0).length;
+            const checkin = attendees.filter(a => Number(a.status) === 1).length;
+            const checkout = attendees.filter(a => Number(a.status) === 2).length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-waiting').textContent = waiting;
+            document.getElementById('stat-checkin').textContent = checkin;
+            document.getElementById('stat-checkout').textContent = checkout;
+        }
+
+        function statusBadge(status, text) {
+            return `<span class="status-pill st${Number(status)}">${text}</span>`;
+        }
+
+        function renderTable() {
+            updateStats();
+
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            let filtered = attendees;
+
+            if (activeStatusFilter !== 'all') {
+                filtered = filtered.filter(item => String(Number(item.status)) === activeStatusFilter);
+            }
+
+            if (keyword) {
+                filtered = filtered.filter(item => {
+                    return [
+                        item.seminar_name,
+                        item.company,
+                        item.name,
+                        item.title,
+                        item.qr_code,
+                        item.qr_filename
+                    ].some(v => String(v || '').toLowerCase().includes(keyword));
+                });
+            }
+
+            if (!filtered.length) {
+                attendeeBody.innerHTML = `
+                    <tr>
+                        <td colspan="12" style="text-align:center; padding:24px;">표시할 데이터가 없습니다.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            attendeeBody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td title="${safeText(item.id)}">${safeText(item.id)}</td>
+                    <td title="${safeText(item.seminar_name)}">${safeText(item.seminar_name)}</td>
+                    <td title="${safeText(item.company)}">${safeText(item.company)}</td>
+                    <td title="${safeText(item.name)}"><strong>${safeText(item.name)}</strong></td>
+                    <td title="${safeText(item.title)}">${safeText(item.title)}</td>
+                    <td>${statusBadge(item.status, safeText(item.status_text))}</td>
+                    <td title="${safeText(item.entry_time)}">${safeText(item.entry_time)}</td>
+                    <td title="${safeText(item.exit_time)}">${safeText(item.exit_time)}</td>
+                    <td title="${safeText(item.raffle_num)}">${safeText(item.raffle_num)}</td>
+                    <td title="${safeText(item.qr_code)}">${shortFilename(item.qr_code, 16)}</td>
+                    <td title="${safeText(item.qr_filename)}">${shortFilename(item.qr_filename, 22)}</td>
+                    <td>
+                        <div class="small-actions">
+                            <button class="small-btn" onclick="fillEditor(${item.id})">수정</button>
+                            <button class="small-btn gray" onclick="printLabelFromData(${item.id})">출력</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function clearEditor() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('edit-seminar').value = '';
+            document.getElementById('edit-company').value = '';
+            document.getElementById('edit-name').value = '';
+            document.getElementById('edit-title').value = '';
+            document.getElementById('edit-status').value = '0';
+            document.getElementById('edit-raffle').value = '';
+            document.getElementById('edit-entry').value = '';
+            document.getElementById('edit-exit').value = '';
+            document.getElementById('edit-qr').value = '';
+            document.getElementById('edit-qrfile').value = '';
+        }
+
+        function fillEditor(id) {
+            const item = attendees.find(a => Number(a.id) === Number(id));
+            if (!item) return;
+
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('edit-seminar').value = item.seminar_name || '';
+            document.getElementById('edit-company').value = item.company || '';
+            document.getElementById('edit-name').value = item.name || '';
+            document.getElementById('edit-title').value = item.title || '';
+            document.getElementById('edit-status').value = String(item.status ?? 0);
+            document.getElementById('edit-raffle').value = item.raffle_num ?? '';
+            document.getElementById('edit-entry').value = item.entry_time || '';
+            document.getElementById('edit-exit').value = item.exit_time || '';
+            document.getElementById('edit-qr').value = item.qr_code || '';
+            document.getElementById('edit-qrfile').value = item.qr_filename || '';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadAttendees() {
+            clearNotice();
+            try {
+                const res = await fetch('/api/attendees');
+                const data = await res.json();
+
+                if (!res.ok || data.status !== 'success') {
+                    showNotice('error', data.message || '데이터를 불러오지 못했습니다.');
+                    return;
+                }
+
+                attendees = data.data || [];
+                renderTable();
+            } catch (err) {
+                console.error(err);
+                showNotice('error', '데이터를 불러오는 중 오류가 발생했습니다.');
+            }
+        }
+
+        async function uploadExcel() {
+            const fileInput = document.getElementById('excelFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showNotice('error', '업로드할 엑셀 파일을 선택하세요.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showNotice('success', '엑셀 업로드 및 QR 생성 중입니다...');
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (!res.ok || data.status !== 'success') {
+                    showNotice('error', data.message || '업로드에 실패했습니다.');
+                    return;
+                }
+
+                showNotice('success', data.message || '업로드가 완료되었습니다.');
+                fileInput.value = '';
+                await loadAttendees();
+            } catch (err) {
+                console.error(err);
+                showNotice('error', '업로드 중 오류가 발생했습니다.');
+            }
+        }
+
+        async function saveEdit() {
+            const id = document.getElementById('edit-id').value;
+            if (!id) {
+                showNotice('error', '먼저 수정할 대상을 선택하세요.');
+                return;
+            }
+
+            const payload = {
+                seminar_name: document.getElementById('edit-seminar').value,
+                company: document.getElementById('edit-company').value,
+                name: document.getElementById('edit-name').value,
+                title: document.getElementById('edit-title').value,
+                status: document.getElementById('edit-status').value,
+                raffle_num: document.getElementById('edit-raffle').value,
+                entry_time: document.getElementById('edit-entry').value,
+                exit_time: document.getElementById('edit-exit').value
+            };
+
+            try {
+                const res = await fetch(`/api/update_attendee/${id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok || data.status !== 'success') {
+                    showNotice('error', data.message || '저장에 실패했습니다.');
+                    return;
+                }
+
+                showNotice('success', data.message || '저장되었습니다.');
+                await loadAttendees();
+                fillEditor(id);
+            } catch (err) {
+                console.error(err);
+                showNotice('error', '저장 중 오류가 발생했습니다.');
+            }
+        }
+
+        async function resetAll() {
+            const ok = confirm('전체 데이터와 QR 코드를 모두 초기화합니다. 계속 진행하시겠습니까?');
+            if (!ok) return;
+
+            try {
+                const res = await fetch('/api/reset', { method: 'POST' });
+                const data = await res.json();
+
+                if (!res.ok || data.status !== 'success') {
+                    showNotice('error', data.message || '초기화에 실패했습니다.');
+                    return;
+                }
+
+                showNotice('success', data.message || '초기화되었습니다.');
+                clearEditor();
+                await loadAttendees();
+            } catch (err) {
+                console.error(err);
+                showNotice('error', '초기화 중 오류가 발생했습니다.');
+            }
+        }
+
+        function downloadExcel() {
+            window.location.href = '/api/export';
+        }
+
+        function getItemById(id) {
+            return attendees.find(a => Number(a.id) === Number(id));
+        }
+
+        function reprintFromEditor() {
+            const qrCode = document.getElementById('edit-qr').value;
+            if (!qrCode) {
+                showNotice('error', '출력할 대상을 먼저 선택하세요.');
+                return;
+            }
+
+            const item = {
+                company: document.getElementById('edit-company').value,
+                name: document.getElementById('edit-name').value,
+                title: document.getElementById('edit-title').value,
+                entry_time: document.getElementById('edit-entry').value,
+                raffle_num: document.getElementById('edit-raffle').value,
+                qr_code: qrCode,
+                qr_filename: document.getElementById('edit-qrfile').value
+            };
+
+            printLabel(item);
+        }
+
+        function printLabelFromData(id) {
+            const item = getItemById(id);
+            if (!item) return;
+            printLabel(item);
+        }
+
+        function printLabel(item) {
+            const pw = window.open('', '_blank', 'width=520,height=420');
+            if (!pw) return;
+
+            const qrFile = item.qr_filename || `${item.qr_code}.png`;
+            const qrUrl = `/static/qr_codes/${encodeURIComponent(qrFile)}`;
+
+            const raffleText = esc(item.raffle_num || '');
+            const companyText = esc(item.company || '');
+            const nameText = esc(item.name || '');
+            const titleText = esc(item.title || '');
+            const timeText = esc(item.entry_time || '');
+            const companyClass = getCompanyClass(item.company);
+
+            pw.document.write(`
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Label Print</title>
+                    <style>
+                        @page {
+                            size: 90mm 68mm;
+                            margin: 0;
+                        }
+
+                        * {
+                            box-sizing: border-box;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                        }
+
+                        html, body {
+                            margin: 0;
+                            padding: 0;
+                            width: 90mm;
+                            height: 68mm;
+                            overflow: hidden;
+                            font-family: 'Malgun Gothic', sans-serif;
+                            background: #ececec;
+                        }
+
+                        .sheet {
+                            position: relative;
+                            width: 90mm;
+                            height: 68mm;
+                            background: #ececec;
+                            overflow: hidden;
+                        }
+
+                        .raffle {
+                            position: absolute;
+                            top: 4mm;
+                            left: 5mm;
+                            min-width: 15mm;
+                            font-size: 13.5mm;
+                            font-weight: 900;
+                            line-height: 1;
+                            letter-spacing: -0.05em;
+                            color: #000;
+                            text-align: left;
+                        }
+
+                        .qr {
+                            position: absolute;
+                            top: 3.5mm;
+                            right: 4.5mm;
+                            width: 12mm;
+                            height: 12mm;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        .qr img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                            image-rendering: crisp-edges;
+                        }
+
+                        .content {
+                            position: absolute;
+                            top: 12mm;
+                            left: 18mm;
+                            right: 18mm;
+                            bottom: 11mm;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            text-align: center;
+                        }
+
+                        .company {
+                            width: 100%;
+                            text-align: center;
+                            font-size: 7.2mm;
+                            font-weight: 800;
+                            line-height: 1.08;
+                            letter-spacing: -0.05em;
+                            color: #000;
+                            margin-bottom: 2mm;
+                            word-break: keep-all;
+                        }
+
+                        .company.small-1 {
+                            font-size: 6.5mm;
+                        }
+
+                        .company.small-2 {
+                            font-size: 5.8mm;
+                        }
+
+                        .name {
+                            width: 100%;
+                            text-align: center;
+                            font-size: 11.2mm;
+                            font-weight: 900;
+                            line-height: 1.02;
+                            letter-spacing: -0.05em;
+                            color: #000;
+                            margin-bottom: 2.2mm;
+                            word-break: keep-all;
+                        }
+
+                        .title {
+                            width: 100%;
+                            text-align: center;
+                            font-size: 5.7mm;
+                            font-weight: 700;
+                            line-height: 1.05;
+                            color: #111;
+                            word-break: keep-all;
+                        }
+
+                        .time {
+                            position: absolute;
+                            bottom: 4mm;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            width: 100%;
+                            text-align: center;
+                            font-size: 4.6mm;
+                            font-weight: 500;
+                            color: #111;
+                            white-space: nowrap;
+                            letter-spacing: 0;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="sheet">
+                        <div class="raffle">${raffleText}</div>
+
+                        <div class="qr">
+                            <img src="${qrUrl}" alt="QR">
+                        </div>
+
+                        <div class="content">
+                            <div class="${companyClass}">${companyText}</div>
+                            <div class="name">${nameText}</div>
+                            <div class="title">${titleText}</div>
+                        </div>
+
+                        <div class="time">${timeText}</div>
+                    </div>
+
+                    <script>
+                        window.onload = function () {
+                            window.print();
+                            setTimeout(function () { window.close(); }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+
+            pw.document.close();
+        }
+
+        updateStatSelection();
+        loadAttendees();
+    </script>
+</body>
+</html>

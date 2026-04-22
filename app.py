@@ -1,10 +1,13 @@
 import os
 import io
 import re
+import sys
 import uuid
 import random
 import shutil
 import sqlite3
+import threading
+import webbrowser
 from functools import wraps
 from datetime import datetime
 
@@ -15,16 +18,61 @@ from flask import (
     session, redirect, url_for, send_file
 )
 
-app = Flask(__name__)
-app.secret_key = 'final_ultimate_fixed_key'
 ADMIN_PASSWORD = 'akilab'
+IS_FROZEN = getattr(sys, 'frozen', False)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, 'seminar.db')
-STATIC_DIR = os.path.join(BASE_DIR, 'static')
+
+def get_bundle_dir():
+    if IS_FROZEN:
+        return getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def get_runtime_dir():
+    if IS_FROZEN:
+        return os.path.join(os.path.dirname(sys.executable), 'runtime_data')
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def copy_static_assets(source_dir, target_dir):
+    if not os.path.isdir(source_dir):
+        os.makedirs(target_dir, exist_ok=True)
+        return
+
+    for root, dirs, files in os.walk(source_dir):
+        rel_path = os.path.relpath(root, source_dir)
+        current_target = target_dir if rel_path == '.' else os.path.join(target_dir, rel_path)
+        os.makedirs(current_target, exist_ok=True)
+
+        for directory in dirs:
+            os.makedirs(os.path.join(current_target, directory), exist_ok=True)
+
+        for filename in files:
+            source_path = os.path.join(root, filename)
+            target_path = os.path.join(current_target, filename)
+            if not os.path.exists(target_path):
+                shutil.copy2(source_path, target_path)
+
+
+BUNDLE_DIR = get_bundle_dir()
+RUNTIME_DIR = get_runtime_dir()
+TEMPLATE_DIR = os.path.join(BUNDLE_DIR, 'templates')
+BUNDLE_STATIC_DIR = os.path.join(BUNDLE_DIR, 'static')
+STATIC_DIR = os.path.join(RUNTIME_DIR, 'static')
 QR_FOLDER = os.path.join(STATIC_DIR, 'qr_codes')
+DB_PATH = os.path.join(RUNTIME_DIR, 'seminar.db')
 
+os.makedirs(RUNTIME_DIR, exist_ok=True)
+copy_static_assets(BUNDLE_STATIC_DIR, STATIC_DIR)
 os.makedirs(QR_FOLDER, exist_ok=True)
+
+app = Flask(
+    __name__,
+    template_folder=TEMPLATE_DIR,
+    static_folder=STATIC_DIR,
+    static_url_path='/static'
+)
+app.secret_key = 'final_ultimate_fixed_key'
 
 
 # -----------------------------
@@ -249,6 +297,19 @@ def format_now():
 
 
 ensure_db()
+
+
+def open_browser():
+    if not IS_FROZEN:
+        return
+
+    port = int(os.environ.get('PORT', '5000'))
+    url = f'http://127.0.0.1:{port}/scanner'
+
+    def _open():
+        webbrowser.open(url)
+
+    threading.Timer(1.2, _open).start()
 
 
 # -----------------------------
@@ -643,4 +704,13 @@ def export_excel():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get('PORT', '5000'))
+    debug = not IS_FROZEN
+
+    open_browser()
+    app.run(
+        host='0.0.0.0',
+        port=port,
+        debug=debug,
+        use_reloader=debug
+    )

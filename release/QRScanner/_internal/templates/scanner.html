@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKILAB 현장 데스크</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            color: #212529;
+        }
+
+        .nav {
+            background: #111827;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav .title {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .nav .links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.12);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: white;
+            padding: 34px 28px;
+            border-radius: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
+            margin: 30px auto;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+            text-align: center;
+        }
+
+        .desc {
+            margin: 0 0 24px;
+            color: #6c757d;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        #scanner-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .msg-box {
+            min-height: 130px;
+            padding: 24px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border: 2px dashed #ced4da;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .msg-box .main {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .msg-box .sub {
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .loading {
+            background: #e7f1ff !important;
+            color: #0d6efd !important;
+            border: 2px solid #b6d4fe !important;
+        }
+
+        .success {
+            background: #d1e7dd !important;
+            color: #146c43 !important;
+            border: 2px solid #a3cfbb !important;
+        }
+
+        .checkout {
+            background: #fff3cd !important;
+            color: #997404 !important;
+            border: 2px solid #ffe69c !important;
+        }
+
+        .warning {
+            background: #f1f3f5 !important;
+            color: #495057 !important;
+            border: 2px solid #ced4da !important;
+        }
+
+        .error {
+            background: #f8d7da !important;
+            color: #b02a37 !important;
+            border: 2px solid #f1aeb5 !important;
+        }
+
+        .detail-box {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            padding: 18px;
+            text-align: left;
+        }
+
+        .detail-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #495057;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            row-gap: 10px;
+            column-gap: 12px;
+            align-items: center;
+        }
+
+        .label {
+            font-weight: 700;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .value {
+            font-weight: 700;
+            color: #212529;
+            font-size: 15px;
+            word-break: break-word;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            border: none;
+            background: #111827;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn.secondary {
+            background: #4b5563;
+        }
+
+        .hint {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #868e96;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                margin: 16px 14px;
+                padding: 24px 18px;
+            }
+
+            .msg-box .main {
+                font-size: 22px;
+            }
+
+            .msg-box .sub {
+                font-size: 14px;
+            }
+
+            .detail-grid {
+                grid-template-columns: 95px 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <div class="title">AKILAB 세미나 데스크</div>
+        <div class="links">
+            <a href="/scanner">스캐너 페이지</a>
+            <a href="/admin">관리자 페이지</a>
+            <a href="/login">로그인</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>입장 / 퇴장 스캐너</h1>
+        <p class="desc">첫 스캔은 입장, 두 번째 스캔은 퇴장으로 자동 처리됩니다.</p>
+
+        <input type="text" id="scanner-input" autofocus>
+
+        <div id="msg" class="msg-box">
+            <div>
+                <div class="main">QR을 스캔해주세요</div>
+                <div class="sub">스캐너가 안 잡히면 화면을 한 번 클릭하세요</div>
+            </div>
+        </div>
+
+        <div class="detail-box">
+            <div class="detail-title">최근 처리 정보</div>
+            <div class="detail-grid">
+                <div class="label">이름</div>
+                <div class="value" id="d-name">-</div>
+
+                <div class="label">소속</div>
+                <div class="value" id="d-company">-</div>
+
+                <div class="label">직위</div>
+                <div class="value" id="d-title">-</div>
+
+                <div class="label">상태</div>
+                <div class="value"><span class="status-pill" id="d-status">-</span></div>
+
+                <div class="label">입장 시간</div>
+                <div class="value" id="d-entry">-</div>
+
+                <div class="label">퇴장 시간</div>
+                <div class="value" id="d-exit">-</div>
+
+                <div class="label">추첨 번호</div>
+                <div class="value" id="d-raffle">-</div>
+
+                <div class="label">QR 코드</div>
+                <div class="value" id="d-qr">-</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn" onclick="focusScanner()">스캐너 다시 연결</button>
+            <a class="btn secondary" href="/admin">관리자 페이지</a>
+        </div>
+
+        <div class="hint">출력 디자인은 숫자 축소 / 중앙 정렬 / 하단 네모 제거 버전입니다.</div>
+    </div>
+
+    <script>
+        const msg = document.getElementById('msg');
+        const sInput = document.getElementById('scanner-input');
+
+        const dName = document.getElementById('d-name');
+        const dCompany = document.getElementById('d-company');
+        const dTitle = document.getElementById('d-title');
+        const dStatus = document.getElementById('d-status');
+        const dEntry = document.getElementById('d-entry');
+        const dExit = document.getElementById('d-exit');
+        const dRaffle = document.getElementById('d-raffle');
+        const dQr = document.getElementById('d-qr');
+
+        let isLocked = false;
+        let resetTimer = null;
+
+        function focusScanner() {
+            sInput.focus();
+        }
+
+        function safeText(value) {
+            if (value === null || value === undefined || value === '') return '-';
+            return String(value);
+        }
+
+        function esc(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getCompanyClass(text) {
+            const len = String(text || '').trim().length;
+            if (len >= 12) return 'company small-2';
+            if (len >= 8) return 'company small-1';
+            return 'company';
+        }
+
+        function setMessage(type, mainText, subText = '') {
+            msg.className = 'msg-box ' + (type || '');
+            msg.innerHTML = `
+                <div>
+                    <div class="main">${mainText}</div>
+                    ${subText ? `<div class="sub">${subText}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function updateDetail(data) {
+            dName.textContent = safeText(data.name);
+            dCompany.textContent = safeText(data.company);
+            dTitle.textContent = safeText(data.title);
+            dStatus.textContent = safeText(data.attendance_status_text || data.status_text);
+            dEntry.textContent = safeText(data.entry_time);
+            dExit.textContent = safeText(data.exit_time);
+            dRaffle.textContent = safeText(data.raffle_num);
+            dQr.textContent = safeText(data.qr_code);
+        }
+
+        function resetMessageOnly() {
+            msg.className = 'msg-box';
+            msg.innerHTML = `
+                <div>
+                    <div class="main">QR을 스캔해주세요</div>
+                    <div class="sub">스캐너가 안 잡히면 화면을 한 번 클릭하세요</div>
+                </div>
+            `;
+            isLocked = false;
+            focusScanner();
+        }
+
+        function scheduleReset(ms = 2200) {
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(resetMessageOnly, ms);
+        }
+
+        function processScan(qrText) {
+            if (!qrText) {
+                setMessage('error', 'QR 값이 비어 있습니다');
+                scheduleReset(1800);
+                return;
+            }
+
+            isLocked = true;
+            setMessage('loading', '처리 중...', '잠시만 기다려주세요');
+
+            fetch('/api/checkin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ qr_data: qrText })
+            })
+            .then(async (res) => {
+                const data = await res.json();
+                return { ok: res.ok, data };
+            })
+            .then(({ ok, data }) => {
+                if (!ok || data.status !== 'success') {
+                    setMessage('error', '❌ 처리 실패', safeText(data.message));
+                    scheduleReset(2200);
+                    return;
+                }
+
+                updateDetail(data);
+
+                if (data.action === 'checkin') {
+                    setMessage(
+                        'success',
+                        `✅ ${safeText(data.name)}님 입장 완료`,
+                        `${safeText(data.company)} / No.${safeText(data.raffle_num)}`
+                    );
+
+                    printLabel(data);
+                    scheduleReset(2500);
+                    return;
+                }
+
+                if (data.action === 'checkout') {
+                    setMessage(
+                        'checkout',
+                        `👋 ${safeText(data.name)}님 퇴장 완료`,
+                        `퇴장 시간 ${safeText(data.exit_time)}`
+                    );
+                    scheduleReset(2500);
+                    return;
+                }
+
+                if (data.action === 'already_completed') {
+                    setMessage(
+                        'warning',
+                        `ℹ️ ${safeText(data.name)}님은 이미 처리 완료`,
+                        `입장 ${safeText(data.entry_time)} / 퇴장 ${safeText(data.exit_time)}`
+                    );
+                    scheduleReset(2800);
+                    return;
+                }
+
+                setMessage('warning', '처리 결과를 확인해주세요', safeText(data.message));
+                scheduleReset(2200);
+            })
+            .catch((err) => {
+                console.error(err);
+                setMessage('error', '서버 통신 오류', '네트워크 또는 서버 상태를 확인하세요');
+                scheduleReset(2500);
+            });
+        }
+
+        function printLabel(data) {
+            const pw = window.open('', '_blank', 'width=520,height=420');
+            if (!pw) return;
+
+            const qrFile = data.qr_filename || `${data.qr_code}.png`;
+            const qrUrl = `/static/qr_codes/${encodeURIComponent(qrFile)}`;
+
+            const raffleText = esc(data.raffle_num || '');
+            const companyText = esc(data.company || '');
+            const nameText = esc(data.name || '');
+            const titleText = esc(data.title || '');
+            const timeText = esc(data.entry_time || data.time || '');
+            const companyClass = getCompanyClass(data.company);
+
+            pw.document.write(`
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Label Print</title>
+                    <style>
+                        @page {
+                            size: 90mm 68mm;
+                            margin: 0;
+                        }
+
+                        * {
+                            box-sizing: border-box;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                        }
+
+                        html, body {
+                            margin: 0;
+                            padding: 0;
+                            width: 90mm;
+                            height: 68mm;
+                            overflow: hidden;
+                            font-family: 'Malgun Gothic', sans-serif;
+                            background: #ececec;
+                        }
+
+                        .sheet {
+                            position: relative;
+                            width: 90mm;
+                            height: 68mm;
+                            background: #ececec;
+                            overflow: hidden;
+                        }
+
+                        .raffle {
+                            position: absolute;
+                            top: 4mm;
+                            left: 5mm;
+                            min-width: 15mm;
+                            font-size: 13.5mm;
+                            font-weight: 900;
+                            line-height: 1;
+                            letter-spacing: -0.05em;
+                            color: #000;
+                            text-align: left;
+                        }
+
+                        .qr {
+                            position: absolute;
+                            top: 3.5mm;
+                            right: 4.5mm;
+                            width: 12mm;
+                            height: 12mm;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        .qr img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                            image-rendering: crisp-edges;
+                        }
+
+                        .content {
+                            position: absolute;
+                            top: 12mm;
+                            left: 18mm;
+                            right: 18mm;
+                            bottom: 11mm;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            text-align: center;
+                        }
+
+                        .company {
+                            width: 100%;
+                            text-align: center;
+                            font-size: 7.2mm;
+                            font-weight: 800;
+                            line-height: 1.08;
+                            letter-spacing: -0.05em;
+                            color: #000;
+                            margin-bottom: 2mm;
+                            word-break: keep-all;
+                        }
+
+                        .company.small-1 {
+                            font-size: 6.5mm;
+                        }
+
+                        .company.small-2 {
+                            font-size: 5.8mm;
+                        }
+
+                        .name {
+                            width: 100%;
+                            text-align: center;
+                            font-size: 11.2mm;
+                            font-weight: 900;
+                            line-height: 1.02;
+                            letter-spacing: -0.05em;
+                            color: #000;
+                            margin-bottom: 2.2mm;
+                            word-break: keep-all;
+                        }
+
+                        .title {
+                            width: 100%;
+                            text-align: center;
+                            font-size: 5.7mm;
+                            font-weight: 700;
+                            line-height: 1.05;
+                            color: #111;
+                            word-break: keep-all;
+                        }
+
+                        .time {
+                            position: absolute;
+                            bottom: 4mm;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            width: 100%;
+                            text-align: center;
+                            font-size: 4.6mm;
+                            font-weight: 500;
+                            color: #111;
+                            white-space: nowrap;
+                            letter-spacing: 0;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="sheet">
+                        <div class="raffle">${raffleText}</div>
+
+                        <div class="qr">
+                            <img src="${qrUrl}" alt="QR">
+                        </div>
+
+                        <div class="content">
+                            <div class="${companyClass}">${companyText}</div>
+                            <div class="name">${nameText}</div>
+                            <div class="title">${titleText}</div>
+                        </div>
+
+                        <div class="time">${timeText}</div>
+                    </div>
+
+                    <script>
+                        window.onload = function () {
+                            window.print();
+                            setTimeout(function () { window.close(); }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+
+            pw.document.close();
+        }
+
+        sInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+
+                if (isLocked) {
+                    sInput.value = '';
+                    return;
+                }
+
+                const qrText = sInput.value.trim();
+                sInput.value = '';
+                processScan(qrText);
+            }
+        });
+
+        document.addEventListener('click', focusScanner);
+        document.addEventListener('keydown', () => {
+            if (!isLocked) focusScanner();
+        });
+        window.addEventListener('load', focusScanner);
+        setInterval(focusScanner, 1000);
+    </script>
+</body>
+</html>
