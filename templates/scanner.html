@@ -454,7 +454,6 @@
             const companyText = esc(data.company || '');
             const nameText = esc(data.name || '');
             const titleText = esc(data.title || '');
-            const timeText = esc(data.entry_time || data.time || '');
             const companyClass = getCompanyClass(data.company);
 
             pw.document.write(`
@@ -578,19 +577,6 @@
                             word-break: keep-all;
                         }
 
-                        .time {
-                            position: absolute;
-                            bottom: 4mm;
-                            left: 50%;
-                            transform: translateX(-50%);
-                            width: 100%;
-                            text-align: center;
-                            font-size: 4.6mm;
-                            font-weight: 500;
-                            color: #111;
-                            white-space: nowrap;
-                            letter-spacing: 0;
-                        }
                     </style>
                 </head>
                 <body>
@@ -606,8 +592,6 @@
                             <div class="name">${nameText}</div>
                             <div class="title">${titleText}</div>
                         </div>
-
-                        <div class="time">${timeText}</div>
                     </div>
 
                     <script>
